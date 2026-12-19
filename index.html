@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>طابِق الطلبات مع كشف الحساب</title>
+<meta name="description" content="حط كشف الطلبات وكشف الحساب وشوف اللي اتسدد فعلًا واللي لسه واللي نزل من غير طلب. الحساب كله في المتصفح.">
+<style>
+  :root{
+    --ink:#1b1a18; --ink2:#5f5b55; --ink3:#8c867e; --line:#e6e1d9;
+    --page:#f4f1ec; --card:#ffffff; --teal:#0f6b62; --sand:#efe9e0; --warn:#8a5a1f;
+    --r:16px; --maxw:1040px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--page); color:var(--ink);
+    font-family:"Segoe UI","Noto Naskh Arabic",Tahoma,system-ui,-apple-system,sans-serif;
+    line-height:1.7; -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:var(--maxw);margin:0 auto;padding:28px 18px 56px}
+  header.hero{padding:8px 0 18px}
+  .brand{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--ink2);margin-bottom:18px}
+  .brand b{font-weight:700;color:var(--ink);letter-spacing:.2px}
+  h1{font-size:clamp(26px,5vw,40px);line-height:1.25;margin:0 0 10px;font-weight:700}
+  .lede{margin:0;color:var(--ink2);font-size:clamp(15px,2.4vw,18px);max-width:64ch}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:20px;margin:18px 0}
+  h2{font-size:clamp(18px,3vw,22px);margin:0 0 6px;font-weight:700}
+  h3{font-size:16px;margin:18px 0 4px;font-weight:700}
+  .label{font-size:12.5px;letter-spacing:.06em;color:var(--ink3);margin:0 0 4px}
+  p{margin:0 0 12px}
+  .muted{color:var(--ink2);font-size:14.5px}
+  .pair{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  textarea{
+    width:100%;min-height:215px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;
+    background:#fbfaf8;color:var(--ink);font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
+    font-size:13px;line-height:1.6;resize:vertical;direction:ltr;text-align:left;
+  }
+  textarea:focus{outline:2px solid var(--teal);outline-offset:1px}
+  .actions{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 6px;align-items:center}
+  button{
+    font:inherit;font-size:15px;min-height:44px;padding:0 18px;border-radius:999px;cursor:pointer;
+    border:1px solid var(--line);background:#fff;color:var(--ink);transition:background .15s,border-color .15s;
+  }
+  button.primary{background:var(--ink);border-color:var(--ink);color:#fff}
+  button:hover{border-color:var(--ink3)}
+  button.primary:hover{background:#000}
+  .note{font-size:13px;color:var(--ink3);margin:6px 0 0}
+  .facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin:14px 0 4px}
+  .fact{background:#fff;padding:14px 16px}
+  .fact .k{font-size:13px;color:var(--ink2);display:block;margin-bottom:4px}
+  .fact .v{font-size:22px;font-weight:700;letter-spacing:-.2px}
+  .fact .v.teal{color:var(--teal)}
+  .fact .v.warn{color:var(--warn)}
+  ul.rows{list-style:none;margin:8px 0 0;padding:0}
+  ul.rows li{display:flex;justify-content:space-between;gap:14px;padding:11px 0;border-bottom:1px solid var(--line);align-items:baseline}
+  ul.rows li:last-child{border-bottom:0}
+  ul.rows .nm{font-weight:600}
+  ul.rows .dt{font-size:13px;color:var(--ink3);margin-inline-start:8px}
+  ul.rows .vl{font-weight:700;white-space:nowrap}
+  ul.rows .vl.teal{color:var(--teal)}
+  ul.rows .vl.warn{color:var(--warn)}
+  ul.rows .hint{display:block;font-size:12.5px;color:var(--warn);font-weight:400;margin-top:2px}
+  ul.plain{margin:8px 0 0;padding-inline-start:20px;color:var(--ink2);font-size:14.5px}
+  ul.plain li{margin:6px 0}
+  .callout{background:var(--sand);border-radius:12px;padding:14px 16px;color:var(--ink2);font-size:14.5px}
+  .empty{color:var(--ink3);font-size:14.5px}
+  footer{margin-top:26px;color:var(--ink3);font-size:13px;border-top:1px solid var(--line);padding-top:14px}
+  .num{direction:ltr;unicode-bidi:isolate;display:inline-block}
+  .hidden{display:none}
+  @media(max-width:760px){
+    .pair{grid-template-columns:1fr}
+    .facts{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .facts .fact:nth-child(3):last-child{grid-column:1 / -1}
+  }
+  @media(max-width:520px){
+    .wrap{padding:18px 14px 44px}
+    .card{padding:16px}
+    .fact .v{font-size:19px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <div class="brand"><b>the5vs</b><span>· أداة مجانية</span></div>
+    <h1>طابِق الطلبات مع كشف الحساب</h1>
+    <p class="lede">حط كشف الطلبات وكشف الحساب البنكي جنب بعض، وتعرف على طول: إيه اللي نزل فلوسه فعلًا، وإيه اللي لسه، وإيه اللي نزل في الحساب من غير طلب. كل الحساب بيحصل في المتصفح، والملفات ما بتتحملش على أي سيرفر.</p>
+  </header>
+
+  <section class="card">
+    <div class="pair">
+      <div>
+        <p class="label">كشف الطلبات</p>
+        <textarea id="orders" spellcheck="false" placeholder="order_id,date,product,amount,payment&#10;SA-2001,2026-11-02,قميص قطن,420,مدفوع"></textarea>
+      </div>
+      <div>
+        <p class="label">كشف الحساب</p>
+        <textarea id="stmt" spellcheck="false" placeholder="date,description,amount&#10;2026-11-02,تحويل وارد,420"></textarea>
+      </div>
+    </div>
+    <div class="actions">
+      <button class="primary" id="run" type="button">طابِق</button>
+      <button id="sample" type="button">جرّب ببيانات تجريبية</button>
+      <button id="clear" type="button">امسح</button>
+    </div>
+    <p class="note">المطابقة بالمبلغ بالظبط، والفرق في التاريخ لحد ٣ أيام. الإشارة مش بتفرق: ٤٢٠ و ‎-٤٢٠ بيتقروا نفس المبلغ.</p>
+  </section>
+
+  <section class="card hidden" id="results">
+    <h2>النتيجة</h2>
+    <div class="facts" id="facts"></div>
+    <div class="facts" id="money"></div>
+
+    <h3 id="hMatch">متطابق</h3>
+    <ul class="rows" id="matched"></ul>
+    <p class="empty hidden" id="noMatch">مفيش أي حاجة متطابقة.</p>
+
+    <h3 id="hMissing">طلبات لسه ما نزلش لها فلوس</h3>
+    <ul class="rows" id="missing"></ul>
+    <p class="empty hidden" id="noMissing">كل الطلبات ليها فلوس في الحساب.</p>
+
+    <h3 id="hExtra">حركات في الحساب من غير طلب</h3>
+    <ul class="rows" id="extra"></ul>
+    <p class="empty hidden" id="noExtra">مفيش حركات زيادة في الحساب.</p>
+
+    <h3>حاجات تستاهل تبص عليها</h3>
+    <ul class="plain" id="issues"></ul>
+  </section>
+
+  <section class="card hidden" id="emptyState">
+    <h2>مفيش بيانات</h2>
+    <p class="muted">الصق الكشفين الأول. لو عايز تشوف شكل النتيجة، دوس «جرّب ببيانات تجريبية».</p>
+  </section>
+
+  <section class="card">
+    <h2>اللي الأداة ما بتعملهوش</h2>
+    <ul class="plain">
+      <li>ما بتعرفش عملة. الأرقام زي ما هي، من غير أي تحويل.</li>
+      <li>ما بتطابقش على اسم العميل ولا رقم الفاتورة في الحساب، لأن الكشوف البنكية غالبًا مش فيها الرقم ده. المطابقة على المبلغ والتاريخ بس.</li>
+      <li>لو نفس المبلغ اتكرر كذا مرة في نفس الأيام، بتختار أقرب تاريخ، وممكن تحتاج تبص بنفسك.</li>
+      <li>ما بتحفظش ولا بتبعت أي حاجة. الصفحة كلها شغالة في المتصفح، ولو قفلتها البيانات بتروح.</li>
+      <li>الأرقام في المثال التجريبي متألفة، مش من شغل حد.</li>
+    </ul>
+  </section>
+
+  <footer>
+    the5vs · أداة مجانية · الحساب كله في المتصفح · مفيش عملة محددة
+  </footer>
+</div>
+
+<script>
+/* ---------- pure logic: parsing and matching, no DOM ---------- */
+var AR = "٠١٢٣٤٥٦٧٨٩", FA = "۰۱۲۳۴۵۶۷۸۹";
+function latin(s){
+  return String(s == null ? "" : s).replace(/[٠-٩۰-۹]/g, function(d){
+    var a = AR.indexOf(d); return a > -1 ? String(a) : String(FA.indexOf(d));
+  });
+}
+function pad(n){ return (n < 10 ? "0" : "") + n; }
+
+function splitLine(line, d){
+  var out = [], cell = "", q = false;
+  for (var i = 0; i < line.length; i++){
+    var ch = line[i];
+    if (ch === '"'){
+      if (q && line[i+1] === '"'){ cell += '"'; i++; } else { q = !q; }
+    } else if (ch === d && !q){ out.push(cell); cell = ""; }
+    else { cell += ch; }
+  }
+  out.push(cell);
+  return out.map(function(c){ return c.trim().replace(/^"|"$/g, ""); });
+}
+function pickDelimiter(line){
+  var cands = [["\t", (line.match(/\t/g)||[]).length], [",", (line.match(/,/g)||[]).length], [";", (line.match(/;/g)||[]).length]];
+  cands.sort(function(a,b){ return b[1]-a[1]; });
+  return cands[0][1] > 0 ? cands[0][0] : ",";
+}
+function parseAmount(raw){
+  if (raw === undefined || raw === null) return null;
+  var s = latin(raw).trim();
+  if (!s) return null;
+  var neg = false;
+  if (/^\(.*\)$/.test(s)){ neg = true; s = s.slice(1, -1); }
+  s = s.replace(/[^\d.,-]/g, "");
+  if (!/\d/.test(s)) return null;
+  s = s.replace(/,(?=\d{3}\b)/g, "");
+  s = s.replace(/,/g, ".");
+  var dots = s.match(/\./g);
+  if (dots && dots.length > 1){
+    var last = s.lastIndexOf(".");
+    s = s.slice(0, last).replace(/\./g, "") + s.slice(last);
+  }
+  var v = Number(s);
+  if (!isFinite(v)) return null;
+  return neg ? -v : v;
+}
+function parseDay(raw){
+  var s = latin(raw || "").trim();
+  if (!s) return null;
+  var m = s.match(/^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})/);
+  var y, mo, da;
+  if (m){ y = +m[1]; mo = +m[2]; da = +m[3]; }
+  else {
+    m = s.match(/^(\d{1,2})[-/.](\d{1,2})[-/.](\d{2,4})/);
+    if (!m) return null;
+    da = +m[1]; mo = +m[2]; y = +m[3];
+    if (y < 100) y += 2000;
+  }
+  if (!(mo >= 1 && mo <= 12) || !(da >= 1 && da <= 31)) return null;
+  return { iso: y + "-" + pad(mo) + "-" + pad(da), num: Date.UTC(y, mo - 1, da) / 86400000 };
+}
+
+var KEYS = {
+  id: ["order_id","order id","orderid","order","invoice","id","رقم الطلب","الطلب","رقم الفاتورة","كود"],
+  date: ["date","created","day","تاريخ","التاريخ","يوم"],
+  amount: ["amount","total","price","value","revenue","debit","credit","المبلغ","الاجمالي","الإجمالي","السعر","القيمة","مدين","دائن"],
+  product: ["product","item","sku","name","المنتج","منتج","الصنف","صنف"],
+  payment: ["payment","status","paid","state","الحالة","الدفع","حالة الدفع"],
+  desc: ["description","details","memo","narrative","note","البيان","التفاصيل","الوصف","ملاحظات"]
+};
+function findCol(headers, keys){
+  for (var i = 0; i < headers.length; i++){
+    var h = latin(headers[i]).toLowerCase();
+    for (var k = 0; k < keys.length; k++){ if (h.indexOf(keys[k]) > -1) return i; }
+  }
+  return -1;
+}
+
+/* parse any delimited table into rows of {day, amount, text, id, extra} */
+function parseTable(text, kind){
+  var lines = String(text || "").split(/\r?\n/).map(function(l){ return l.trim(); }).filter(function(l){ return l.length; });
+  if (!lines.length) return { rows: [], skipped: 0, dropped: 0 };
+  var d = pickDelimiter(lines[0]);
+  var first = splitLine(lines[0], d);
+  var hasHeader = Object.keys(KEYS).some(function(k){
+    return first.some(function(cell){
+      var c = latin(cell).toLowerCase();
+      return KEYS[k].some(function(key){ return c.indexOf(key) > -1; });
+    });
+  });
+  var header = hasHeader ? first : first.map(function(_, i){ return "col" + i; });
+  var body = hasHeader ? lines.slice(1) : lines;
+  var cells = body.map(function(l){ return splitLine(l, d); });
+  var width = Math.max.apply(null, cells.map(function(c){ return c.length; }).concat([header.length]));
+
+  var amountCol = findCol(header, KEYS.amount);
+  var dateCol = findCol(header, KEYS.date);
+  var idCol = findCol(header, KEYS.id);
+  var descCol = findCol(header, KEYS.desc);
+  var prodCol = findCol(header, KEYS.product);
+
+  function guess(test){
+    var best = -1, bestScore = 0;
+    for (var i = 0; i < width; i++){
+      var score = cells.filter(function(c){ return c[i] !== undefined && test(c[i]); }).length;
+      if (score > bestScore){ bestScore = score; best = i; }
+    }
+    return bestScore > 0 ? best : -1;
+  }
+  if (amountCol < 0) amountCol = guess(function(c){ return parseAmount(c) !== null; });
+  if (dateCol < 0) dateCol = guess(function(c){ return parseDay(c) !== null; });
+
+  var rows = [], skipped = 0, dropped = 0, seen = {};
+  /* a thousands separator that lost its quotes splits "1,234" into two cells;
+     put it back when the row is wider than the header */
+  if (hasHeader && amountCol > -1){
+    cells = cells.map(function(c){
+      if (c.length <= header.length) return c;
+      var a = amountCol;
+      while (c.length > header.length && c[a + 1] !== undefined &&
+             /^\d{1,3}$/.test(c[a]) && /^\d{3}$/.test(c[a + 1])){
+        c = c.slice(0, a).concat([c[a] + "," + c[a + 1]]).concat(c.slice(a + 2));
+      }
+      return c;
+    });
+  }
+  cells.forEach(function(cell, i){
+    var raw = amountCol > -1 ? (cell[amountCol] || "") : "";
+    var amount = parseAmount(raw);
+    if (amount === null){ skipped++; return; }
+    var day = dateCol > -1 ? parseDay(cell[dateCol] || "") : null;
+    var id = (kind === "orders" && idCol > -1) ? (cell[idCol] || "").trim() : "";
+    var text = "";
+    if (kind === "orders" && prodCol > -1) text = (cell[prodCol] || "").trim();
+    else if (descCol > -1) text = (cell[descCol] || "").trim();
+    if (!text && prodCol > -1) text = (cell[prodCol] || "").trim();
+    if (kind === "orders" && id){
+      if (seen[id]){ dropped++; return; }
+      seen[id] = true;
+    }
+    rows.push({
+      id: id, amount: amount, day: day, text: text,
+      rawDate: dateCol > -1 ? (cell[dateCol] || "").trim() : "",
+      line: i + (hasHeader ? 2 : 1)
+    });
+  });
+  return { rows: rows, skipped: skipped, dropped: dropped };
+}
+
+/* match: same absolute amount, date within window days (missing date = allowed, flagged) */
+function reconcile(ordersText, stmtText, windowDays){
+  var win = (windowDays === undefined || windowDays === null) ? 3 : windowDays;
+  var o = parseTable(ordersText, "orders");
+  var s = parseTable(stmtText, "stmt");
+  var used = [], pairs = [];
+  o.rows.forEach(function(row){
+    var best = -1, bestDiff = Infinity;
+    s.rows.forEach(function(sr, j){
+      if (used[j]) return;
+      if (Math.abs(Math.abs(sr.amount) - Math.abs(row.amount)) > 0.005) return;
+      var diff;
+      if (row.day && sr.day) diff = Math.abs(row.day.num - sr.day.num);
+      else diff = 0;
+      if (diff > win) return;
+      if (diff < bestDiff){ bestDiff = diff; best = j; }
+    });
+    if (best > -1){
+      used[best] = true;
+      pairs.push({ order: row, stmt: s.rows[best], diff: bestDiff });
+    }
+  });
+
+  var matchedOrderIdx = {};
+  pairs.forEach(function(p){ matchedOrderIdx[p.order.line] = true; });
+  var missing = o.rows.filter(function(r){ return !matchedOrderIdx[r.line]; });
+  var extra = s.rows.filter(function(_, j){ return !used[j]; });
+
+  /* near misses: an unmatched statement row whose amount is within 10% of an unmatched order */
+  var near = [];
+  missing.forEach(function(m){
+    var cand = null, bestPct = 0.10;
+    extra.forEach(function(e){
+      var a = Math.abs(Math.abs(e.amount) - Math.abs(m.amount)) / Math.abs(m.amount);
+      if (a > 0 && a <= bestPct && (!cand || a < cand.pct)) cand = { stmt: e, pct: a };
+    });
+    if (cand) near.push({ order: m, stmt: cand.stmt, pct: cand.pct });
+  });
+
+  var oTotal = 0, sTotal = 0, mTotal = 0;
+  o.rows.forEach(function(r){ oTotal += r.amount; });
+  s.rows.forEach(function(r){ sTotal += r.amount; });
+  pairs.forEach(function(p){ mTotal += p.order.amount; });
+  var missingTotal = 0;
+  missing.forEach(function(r){ missingTotal += r.amount; });
+  var extraTotal = 0;
+  extra.forEach(function(r){ extraTotal += r.amount; });
+
+  return {
+    orders: o, stmt: s, pairs: pairs, missing: missing, extra: extra, near: near,
+    oTotal: oTotal, sTotal: sTotal, matchedTotal: mTotal,
+    missingTotal: missingTotal, extraTotal: extraTotal,
+    diff: oTotal - sTotal, windowDays: win
+  };
+}
+
+/* demo data: invented, labelled as invented on the page */
+var SAMPLE_ORDERS = [
+  "order_id,date,product,amount,payment",
+  "SA-2001,2026-11-02,قميص قطن,420,مدفوع",
+  "SA-2002,2026-11-04,حقيبة جلد,1250,مدفوع",
+  "SA-2003,2026-11-06,شاحن سريع,180,مدفوع",
+  "SA-2004,2026-11-09,ساعة ذكية,2100,غير مدفوع",
+  "SA-2005,2026-11-12,كابل تايب سي,95,مدفوع",
+  "SA-2006,2026-11-15,قميص قطن,420,مدفوع",
+  "SA-2007,2026-11-18,حقيبة جلد,1250,مدفوع",
+  "SA-2008,2026-11-21,شاحن سريع,180,مرتجع"
+].join("\n");
+
+var SAMPLE_STMT = [
+  "date,description,amount",
+  "2026-11-02,تحويل وارد,420",
+  "2026-11-06,تحويل وارد,1250",
+  "2026-11-06,تحويل وارد,180",
+  "2026-11-10,تحويل وارد,2050",
+  "2026-11-13,تحويل وارد,95",
+  "2026-11-16,تحويل وارد,420",
+  "2026-11-19,تحويل وارد,1250",
+  "2026-11-20,سحب نقدي,-300"
+].join("\n");
+
+if (typeof module !== "undefined" && module.exports){
+  module.exports = { reconcile: reconcile, parseTable: parseTable, SAMPLE_ORDERS: SAMPLE_ORDERS, SAMPLE_STMT: SAMPLE_STMT };
+}
+</script>
+
+<script>
+/* ---------- DOM wiring ---------- */
+(function(){
+  function el(id){ return document.getElementById(id); }
+  function money(v){
+    var n = Math.round(v * 100) / 100;
+    var s = String(Math.abs(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+    return (n < 0 ? "-" : "") + s;
+  }
+  function num(s){ return '<span class="num">' + s + '</span>'; }
+  function nm(v){ return num(money(v)); }
+  function fact(k, v, cls){
+    return '<div class="fact"><span class="k">' + k + '</span><span class="v' + (cls ? " " + cls : "") + '">' + v + '</span></div>';
+  }
+  function esc(s){
+    return String(s == null ? "" : s).replace(/[&<>"]/g, function(c){
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c];
+    });
+  }
+  function show(id, on){ el(id).classList.toggle("hidden", !on); }
+
+  function run(){
+    var oText = el("orders").value, sText = el("stmt").value;
+    if (!oText.trim() || !sText.trim()){ show("results", false); show("emptyState", true); return; }
+    var r = reconcile(oText, sText, 3);
+    show("emptyState", false); show("results", true);
+
+    el("facts").innerHTML =
+      fact("طلبات", r.orders.rows.length) +
+      fact("حركات في الحساب", r.stmt.rows.length) +
+      fact("متطابق", r.pairs.length, "teal");
+
+    el("money").innerHTML =
+      fact("إجمالي الطلبات", nm(r.oTotal)) +
+      fact("إجمالي الحساب", nm(r.sTotal)) +
+      fact("الفرق", nm(r.diff), Math.abs(r.diff) < 0.005 ? "teal" : "warn");
+
+    var nearByLine = {};
+    r.near.forEach(function(n){ nearByLine[n.order.line] = n; });
+
+    el("matched").innerHTML = r.pairs.map(function(p){
+      var d = p.diff === 0 ? "نفس اليوم" : "بعد " + p.diff + " يوم";
+      var name = p.order.id || p.order.text || "سطر " + p.order.line;
+      var sub = p.order.text && p.order.id ? p.order.text : (p.stmt.text || "");
+      return '<li><span><span class="nm">' + esc(name) + '</span>' +
+        (sub ? '<span class="dt">' + esc(sub) + '</span>' : '') +
+        '<span class="dt">' + esc(d) + '</span></span>' +
+        '<span class="vl teal">' + nm(p.order.amount) + '</span></li>';
+    }).join("");
+    show("noMatch", r.pairs.length === 0);
+
+    el("missing").innerHTML = r.missing.map(function(m){
+      var n = nearByLine[m.line];
+      var hint = n ? '<span class="hint">ممكن يكون ' + nm(n.stmt.amount) + ' في ' + num(esc(n.stmt.rawDate || "يوم تاني")) + ' (فرق ' + num(String(Math.round(n.pct * 1000) / 10)) + '%)</span>' : "";
+      var name = m.id || m.text || "سطر " + m.line;
+      return '<li><span><span class="nm">' + esc(name) + '</span>' +
+        (m.text && m.id ? '<span class="dt">' + esc(m.text) + '</span>' : '') +
+        '<span class="dt">' + num(esc(m.rawDate)) + '</span>' + hint + '</span>' +
+        '<span class="vl warn">' + nm(m.amount) + '</span></li>';
+    }).join("");
+    show("noMissing", r.missing.length === 0);
+
+    el("extra").innerHTML = r.extra.map(function(e){
+      return '<li><span><span class="nm">' + esc(e.text || "حركة") + '</span>' +
+        '<span class="dt">' + num(esc(e.rawDate)) + '</span></span>' +
+        '<span class="vl">' + nm(e.amount) + '</span></li>';
+    }).join("");
+    show("noExtra", r.extra.length === 0);
+
+    var issues = [];
+    if (r.orders.skipped) issues.push("في " + r.orders.skipped + " سطر في كشف الطلبات مبلغهم مش مقروء، اتشالوا من الحساب.");
+    if (r.stmt.skipped) issues.push("في " + r.stmt.skipped + " سطر في كشف الحساب مبلغهم مش مقروء، اتشالوا من الحساب.");
+    if (r.orders.dropped) issues.push("في " + r.orders.dropped + " طلب مكرر بنفس الرقم، اتشال مرة.");
+    if (r.missing.length) issues.push("طلبات بقيمة " + nm(r.missingTotal) + " لسه ما لقيناش لها حركة في الحساب.");
+    if (r.extra.length) issues.push("حركات في الحساب بقيمة " + nm(r.extraTotal) + " مش موجودة في الطلبات، منها السحب والتحويلات.");
+    if (r.pairs.length && r.missing.length === 0 && r.extra.length === 0) issues.push("كل حاجة متطابقة، ومفيش حاجة ناقصة في الاتجاهين.");
+    if (!r.pairs.length) issues.push("مفيش أي مبلغ اتطابق. اتأكد إن الكشفين نفس الفترة وإن المبالغ فيها أرقام مش نصوص.");
+    el("issues").innerHTML = issues.map(function(t){ return "<li>" + t + "</li>"; }).join("");
+  }
+
+  el("run").addEventListener("click", run);
+  el("sample").addEventListener("click", function(){
+    el("orders").value = SAMPLE_ORDERS;
+    el("stmt").value = SAMPLE_STMT;
+    run();
+  });
+  if (/[?&]demo=1/.test(location.search)){
+    el("orders").value = SAMPLE_ORDERS;
+    el("stmt").value = SAMPLE_STMT;
+    run();
+  }
+  el("clear").addEventListener("click", function(){
+    el("orders").value = ""; el("stmt").value = "";
+    show("results", false); show("emptyState", true);
+  });
+})();
+</script>
+</body>
+</html>
