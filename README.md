@@ -48,3 +48,14 @@ without one and the amount and date columns are guessed from the values.
   be run outside the page, which is how it was checked.
 
 Built by the5vs as a free tool, not a quote and not a service request.
+
+## Licence
+
+MIT, Copyright (c) 2026 Mohamed Ouda. See [LICENSE](LICENSE).
+
+The licence covers this page and its matching logic. It does not cover your own order and bank
+files: those never leave the browser, nothing is uploaded, and no copy of them is stored in this
+repository. The sample rows shipped in the page are invented products with no people, accounts or
+real amounts in them.
+
+Live demo: https://mohamed-oda245.github.io/orders-matcher/
